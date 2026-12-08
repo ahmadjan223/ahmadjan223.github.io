@@ -1,0 +1,17 @@
+---
+// Shared wrapper for every home-page section: numbered heading + content.
+interface Props {
+  id: string;
+  index: number;
+  title: string;
+}
+const { id, index, title } = Astro.props;
+---
+
+<section id={id} class="scroll-mt-12 border-t border-rule py-16 first:border-t-0 first:pt-0 lg:py-20">
+  <div class="mb-10 flex items-baseline gap-4" data-reveal>
+    <span class="font-mono text-xs text-accent tabular-nums">{String(index).padStart(2, '0')}</span>
+    <h2 class="font-serif text-[2.4rem] leading-none tracking-[-0.01em]">{title}</h2>
+  </div>
+  <slot />
+</section>

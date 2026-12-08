@@ -1,0 +1,32 @@
+---
+import { profile } from '../site.config';
+import { url } from '../lib/url';
+
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+
+const items = [
+  ...profile.links.map((l) => ({ ...l, external: true })),
+  { label: 'Email', href: `mailto:${profile.email}`, external: false },
+  { label: 'Résumé', href: url('resume'), external: false },
+];
+---
+
+<ul class:list={['flex flex-wrap items-center gap-x-5 gap-y-2', className]}>
+  {
+    items.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          class="label text-muted transition-colors hover:text-ink"
+          {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {item.label}
+          {item.external && <span aria-hidden="true">↗</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>

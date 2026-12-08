@@ -1,0 +1,96 @@
+---
+// All roles — technical and non-technical — in one list, filterable by type.
+import Section from '../Section.astro';
+import Tags from '../Tags.astro';
+import { getExperience } from '../../lib/content';
+import { experienceFilters, experienceTypeLabels } from '../../site.config';
+import { url } from '../../lib/url';
+
+type Props = { id: string; index: number; title: string };
+const props = Astro.props;
+const roles = await getExperience();
+---
+
+<Section {...props}>
+  <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter experience" data-reveal>
+    {
+      experienceFilters.map((filter, i) => (
+        <button
+          type="button"
+          data-filter={filter.types.join(',')}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          class="rounded-full border border-rule px-3.5 py-1.5 text-[13px] text-muted transition-colors hover:border-ink hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+        >
+          {filter.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <ol data-experience-list>
+    {
+      roles.map(({ data }) => (
+        <li
+          data-type={data.type}
+          class="grid gap-2 border-t border-rule py-8 first:border-t-0 first:pt-2 sm:grid-cols-[9.5rem_1fr] sm:gap-8"
+          data-reveal
+        >
+          <div class="space-y-1.5">
+            <p class="label pt-1 text-faint">{data.period}</p>
+            <p class="label text-accent">{experienceTypeLabels[data.type]}</p>
+          </div>
+          <div>
+            <h3 class="text-[17px] leading-snug font-medium">
+              {data.role}
+              {data.org && (
+                <>
+                  <span class="text-faint"> · </span>
+                  {data.orgUrl ? (
+                    <a href={data.orgUrl} target="_blank" rel="noopener noreferrer" class="link">
+                      {data.org}
+                    </a>
+                  ) : (
+                    data.org
+                  )}
+                </>
+              )}
+            </h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-muted">{data.summary}</p>
+            {data.highlights.length > 0 && (
+              <ul class="mt-4 space-y-2 text-[15px] leading-relaxed text-muted">
+                {data.highlights.map((h) => (
+                  <li class="relative pl-5">
+                    <span class="absolute left-0 text-faint" aria-hidden="true">–</span>
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Tags items={data.stack} class="mt-5" />
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <a href={url('resume')} class="group mt-6 inline-flex items-center gap-2 text-[15px] font-medium" data-reveal>
+    <span class="link">View full résumé</span>
+    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+  </a>
+</Section>
+
+<script>
+  // Client-side filter: show roles whose type is in the selected button's list.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const roles = document.querySelectorAll<HTMLElement>('[data-experience-list] > li');
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const types = button.dataset.filter ? button.dataset.filter.split(',') : [];
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      roles.forEach((role) => {
+        role.hidden = types.length > 0 && !types.includes(role.dataset.type ?? '');
+        role.classList.add('is-visible'); // never leave a filtered-in item un-revealed
+      });
+    });
+  });
+</script>

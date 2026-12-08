@@ -1,0 +1,88 @@
+---
+// Left rail on desktop (sticky), plain header on mobile. The section index is
+// generated from `sections` in site.config.ts.
+import { profile } from '../site.config';
+import { url } from '../lib/url';
+import SocialLinks from './SocialLinks.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  sections: readonly { id: string; title: string }[];
+}
+const { sections } = Astro.props;
+---
+
+<header
+  class="flex flex-col justify-between pt-16 pb-10 lg:sticky lg:top-0 lg:h-screen lg:w-[42%] lg:shrink-0 lg:py-20"
+>
+  <div>
+    <div class="flex items-center justify-between">
+      <p class="label text-faint">{profile.role} · {profile.location}</p>
+      <div class="lg:hidden"><ThemeToggle /></div>
+    </div>
+
+    <h1 class="mt-6 font-serif text-[3.6rem] leading-[0.95] tracking-[-0.01em] sm:text-7xl">
+      <a href={url('/')}>{profile.name}</a>
+    </h1>
+
+    <p class="mt-6 max-w-[22rem] text-[17px] leading-relaxed text-muted">{profile.tagline}</p>
+
+    {
+      profile.availability && (
+        <p class="mt-6 inline-flex items-center gap-2.5 text-sm text-muted">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          {profile.availability}
+        </p>
+      )
+    }
+
+    <nav aria-label="Sections" class="mt-16 hidden lg:block">
+      <ol class="space-y-1">
+        {
+          sections.map((section, i) => (
+            <li>
+              <a
+                href={`#${section.id}`}
+                data-nav={section.id}
+                class="group flex items-center gap-4 py-2 text-faint transition-colors hover:text-ink data-[active]:text-ink"
+              >
+                <span class="font-mono text-[11px] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                <span class="h-px w-8 bg-current transition-all duration-300 group-hover:w-16 group-data-[active]:w-16" />
+                <span class="label">{section.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </div>
+
+  <div class="mt-10 flex items-center justify-between gap-6">
+    <SocialLinks />
+    <div class="hidden lg:block"><ThemeToggle /></div>
+  </div>
+</header>
+
+<script>
+  // Scroll-spy: mark the nav link of the section crossing the upper third.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')].map((a) => [a.dataset.nav, a]),
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute('data-active'));
+        links.get(entry.target.id)?.setAttribute('data-active', '');
+      }
+    },
+    { rootMargin: '-30% 0px -65% 0px' },
+  );
+  links.forEach((_, id) => {
+    const section = id && document.getElementById(id);
+    if (section) observer.observe(section);
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+import Section from '../Section.astro';
+import SocialLinks from '../SocialLinks.astro';
+import { profile } from '../../site.config';
+
+type Props = { id: string; index: number; title: string };
+const props = Astro.props;
+---
+
+<Section {...props}>
+  <div data-reveal>
+    <p class="max-w-[30rem] font-serif text-[2.6rem] leading-[1.08] tracking-[-0.01em] sm:text-[3.1rem]">
+      Have a system that needs to scale? <span class="text-faint italic">Let's talk.</span>
+    </p>
+    <a
+      href={`mailto:${profile.email}`}
+      class="group mt-10 inline-flex items-center gap-3 border-b border-ink pb-1 text-lg font-medium transition-colors hover:border-accent hover:text-accent"
+    >
+      {profile.email}
+      <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+    </a>
+    <SocialLinks class="mt-10" />
+  </div>
+</Section>

@@ -1,0 +1,39 @@
+---
+import Section from '../Section.astro';
+import { ledger } from '../../site.config';
+
+type Props = { id: string; index: number; title: string };
+const props = Astro.props;
+---
+
+<Section {...props}>
+  <div class="space-y-5 text-[17px] leading-[1.75] text-muted" data-reveal>
+    <p class="font-serif text-[1.75rem] leading-snug text-ink">
+      I like the part of engineering that starts after the demo works — making systems
+      <em>cheap</em>, <em>fast</em> and <em>dependable</em> enough to run for millions of people.
+    </p>
+    <p>
+      At <a href="https://markaz.app" target="_blank" rel="noopener noreferrer" class="link text-ink">Markaz</a>,
+      a YC-backed e-commerce marketplace, I work across microservices, data migrations and applied AI:
+      from an in-house image translation pipeline to the systems that reconcile money with logistics partners.
+    </p>
+    <p>
+      Before that I built full-stack products and computer-vision models, and co-authored research on
+      resource-efficient multi-agent AI. Outside engineering, I've led teams and partnerships at AIESEC.
+    </p>
+  </div>
+
+  <dl class="mt-14 grid grid-cols-2 border-t border-l border-rule sm:grid-cols-4" data-reveal>
+    {
+      ledger.map((item) => (
+        <div class="border-r border-b border-rule p-5">
+          <dt class="sr-only">{item.label}</dt>
+          <dd>
+            <span class="block font-serif text-[2.1rem] leading-none tracking-tight">{item.value}</span>
+            <span class="mt-3 block text-[13px] leading-snug text-muted">{item.label}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</Section>

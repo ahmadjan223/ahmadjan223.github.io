@@ -1,0 +1,48 @@
+---
+import Section from '../Section.astro';
+import Tags from '../Tags.astro';
+import { getProjects, hasCaseStudy } from '../../lib/content';
+import { url } from '../../lib/url';
+
+type Props = { id: string; index: number; title: string };
+const props = Astro.props;
+const projects = (await getProjects()).filter((p) => p.data.featured);
+---
+
+<Section {...props}>
+  <ol class="divide-y divide-rule border-y border-rule">
+    {
+      projects.map((project) => {
+        const { data } = project;
+        const href = hasCaseStudy(project) ? url(`work/${project.id}`) : undefined;
+        return (
+          <li class="group relative py-8" data-reveal>
+            <div class="flex items-baseline justify-between gap-6">
+              <h3 class="font-serif text-[1.85rem] leading-tight tracking-[-0.005em]">
+                {href ? (
+                  <a href={href} class="after:absolute after:inset-0">
+                    {data.title}
+                  </a>
+                ) : (
+                  data.title
+                )}
+              </h3>
+              <p class="label shrink-0 text-faint">
+                {data.context && <span>{data.context} · </span>}
+                {data.year}
+              </p>
+            </div>
+            <p class="mt-3 max-w-[38rem] text-[15px] leading-relaxed text-muted">{data.summary}</p>
+            <Tags items={data.stack} class="mt-5" />
+            {href && (
+              <p class="mt-5 inline-flex items-center gap-2 text-[14px] font-medium text-accent">
+                Read case study
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+              </p>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</Section>

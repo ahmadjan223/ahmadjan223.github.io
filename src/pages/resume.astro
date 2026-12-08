@@ -1,0 +1,208 @@
+---
+// Printable résumé, generated from the same content as the site so the two never
+// drift. "Save as PDF" from the browser print dialog produces the CV file.
+import Base from '../layouts/Base.astro';
+import { getEducation, getExperience, getProjects, getResearch } from '../lib/content';
+import { profile, skills } from '../site.config';
+import { url } from '../lib/url';
+
+const roles = await getExperience();
+const work = roles.filter((r) => ['engineering', 'research'].includes(r.data.type));
+const community = roles.filter((r) => !['engineering', 'research'].includes(r.data.type));
+const projects = (await getProjects()).filter((p) => p.data.featured);
+const research = await getResearch();
+const education = await getEducation();
+
+const contact = [
+  profile.location,
+  profile.email,
+  ...profile.links.map((l) => l.href.replace(/^https?:\/\/(www\.)?/, '')),
+];
+---
+
+<Base title={`Résumé — ${profile.name}`}>
+  <div class="mx-auto max-w-[860px] px-4 py-10 sm:px-6 print:max-w-none print:p-0">
+    <div class="mb-6 flex items-center justify-between print:hidden">
+      <a href={url('/')} class="group inline-flex items-center gap-2 label text-muted hover:text-ink">
+        <span class="transition-transform group-hover:-translate-x-1" aria-hidden="true">←</span>
+        Back to site
+      </a>
+      <button
+        type="button"
+        onclick="window.print()"
+        class="rounded-full border border-ink px-4 py-1.5 text-[13px] font-medium transition-colors hover:bg-ink hover:text-paper"
+      >
+        Download PDF
+      </button>
+    </div>
+
+    <main
+      id="content"
+      class="resume rounded-sm border border-rule bg-surface px-8 py-12 text-[13.5px] leading-[1.55] shadow-[0_1px_0_var(--rule),0_20px_50px_-30px_rgb(0_0_0/0.25)] sm:px-14 print:border-0 print:bg-white print:p-0 print:shadow-none"
+    >
+      <header class="border-b border-ink pb-5">
+        <h1 class="font-serif text-[2.6rem] leading-none">{profile.name}</h1>
+        <p class="mt-2 text-[15px] font-medium">{profile.role}</p>
+        <p class="mt-2 text-muted">{contact.join('  ·  ')}</p>
+      </header>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          work.map(({ data }) => (
+            <div class="entry">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3>{data.role}{data.org && <span class="font-normal text-muted">, {data.org}</span>}</h3>
+                <span class="shrink-0 font-mono text-[11px] text-muted">{data.period}</span>
+              </div>
+              <ul>
+                {data.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      {
+        research.length > 0 && (
+          <section>
+            <h2>Research</h2>
+            {research.map(({ data }) => (
+              <div class="entry">
+                <div class="flex items-baseline justify-between gap-4">
+                  <h3>{data.title}</h3>
+                  <span class="shrink-0 font-mono text-[11px] text-muted">{data.year}</span>
+                </div>
+                <p class="text-muted">
+                  {data.venue}
+                  {data.status && ` (${data.status})`}
+                </p>
+                <p class="mt-1">{data.summary}</p>
+              </div>
+            ))}
+          </section>
+        )
+      }
+
+      <section>
+        <h2>Selected Projects</h2>
+        {
+          projects.map(({ data }) => (
+            <div class="entry">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3>{data.title}{data.context && <span class="font-normal text-muted">, {data.context}</span>}</h3>
+                <span class="shrink-0 font-mono text-[11px] text-muted">{data.year}</span>
+              </div>
+              <p>{data.summary}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      {
+        community.length > 0 && (
+          <section>
+            <h2>Leadership &amp; Community</h2>
+            {community.map(({ data }) => (
+              <div class="entry">
+                <div class="flex items-baseline justify-between gap-4">
+                  <h3>{data.role}{data.org && <span class="font-normal text-muted">, {data.org}</span>}</h3>
+                  <span class="shrink-0 font-mono text-[11px] text-muted">{data.period}</span>
+                </div>
+                <ul>
+                  {data.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )
+      }
+
+      <section>
+        <h2>Education</h2>
+        {
+          education.map(({ data }) => (
+            <div class="entry flex items-baseline justify-between gap-4">
+              <h3>{data.degree}<span class="font-normal text-muted">, {data.institution}</span></h3>
+              <span class="shrink-0 font-mono text-[11px] text-muted">{data.period}</span>
+            </div>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="grid gap-x-6 gap-y-1.5 sm:grid-cols-[9rem_1fr]">
+          {
+            skills.map((s) => (
+              <>
+                <dt class="font-medium">{s.group}</dt>
+                <dd class="text-muted">{s.items.join(', ')}</dd>
+              </>
+            ))
+          }
+        </dl>
+      </section>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .resume section {
+    margin-top: 1.6rem;
+  }
+  .resume h2 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.8rem;
+  }
+  .resume h3 {
+    font-weight: 600;
+  }
+  .resume .entry + .entry {
+    margin-top: 0.9rem;
+  }
+  .resume ul {
+    margin-top: 0.35rem;
+  }
+  .resume li {
+    position: relative;
+    padding-left: 1rem;
+  }
+  .resume li::before {
+    content: '–';
+    position: absolute;
+    left: 0;
+    color: var(--faint);
+  }
+  .resume .entry {
+    break-inside: avoid;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+    /* Always print in light colours, whatever the on-screen theme. */
+    :global(html) {
+      --paper: #fff;
+      --surface: #fff;
+      --ink: #111;
+      --muted: #444;
+      --faint: #777;
+      --rule: #d6d6d6;
+      --accent: #2c4a78;
+      background: #fff;
+    }
+  }
+</style>

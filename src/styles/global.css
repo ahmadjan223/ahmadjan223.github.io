@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- Design tokens -------------------------------------------------------
+   Warm paper + ink, one restrained accent. Every colour in the UI comes from
+   these variables, so a re-theme is a change here only. */
+:root {
+  --paper: #f6f4ef;
+  --surface: #fbfaf7;
+  --ink: #1b1a17;
+  --muted: #5f5c55;
+  --faint: #8d8981;
+  --rule: #dfdad0;
+  --accent: #2c4a78;
+  --accent-soft: #e4e9f1;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #131312;
+  --surface: #1a1a18;
+  --ink: #ebe8e1;
+  --muted: #a6a29a;
+  --faint: #75726b;
+  --rule: #2b2a27;
+  --accent: #9db6dc;
+  --accent-soft: #1d2533;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ---- Base --------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply font-sans text-[16px] leading-relaxed;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Small uppercase mono label used for metadata (dates, section numbers). */
+@utility label {
+  @apply font-mono text-[11px] tracking-[0.14em] uppercase;
+}
+
+/* Underline that draws in on hover — used for inline text links. */
+@utility link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s ease;
+  &:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* ---- Scroll reveal (only when JS runs; respects reduced motion) ---------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---- Long-form case study typography ------------------------------------ */
+.prose {
+  @apply text-[17px] leading-[1.75] text-muted;
+}
+.prose > * + * {
+  margin-top: 1.25em;
+}
+.prose h2 {
+  @apply font-serif text-[2rem] leading-tight text-ink;
+  margin-top: 2.2em;
+}
+.prose h3 {
+  @apply text-lg font-semibold text-ink;
+  margin-top: 1.8em;
+}
+.prose strong {
+  @apply font-semibold text-ink;
+}
+.prose a {
+  @apply text-accent underline decoration-1 underline-offset-4;
+}
+.prose ul {
+  @apply list-none pl-0;
+}
+.prose ul > li {
+  @apply relative pl-6;
+}
+.prose ul > li + li {
+  margin-top: 0.5em;
+}
+.prose ul > li::before {
+  content: '—';
+  @apply absolute left-0 text-faint;
+}
+.prose blockquote {
+  @apply border-l-2 border-accent pl-5 font-serif text-2xl leading-snug text-ink italic;
+}
+.prose code {
+  @apply rounded bg-accent-soft px-1.5 py-0.5 font-mono text-[0.85em] text-ink;
+}

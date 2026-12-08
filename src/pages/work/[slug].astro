@@ -1,0 +1,73 @@
+---
+// Case-study page, generated for every project whose markdown file has a body.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import Tags from '../../components/Tags.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { getProjects, hasCaseStudy } from '../../lib/content';
+import { profile } from '../../site.config';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projects = (await getProjects()).filter(hasCaseStudy);
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+
+const meta = [
+  data.context && { label: 'Context', value: data.context },
+  data.role && { label: 'Role', value: data.role },
+  { label: 'Year', value: data.year },
+].filter(Boolean) as { label: string; value: string }[];
+---
+
+<Base title={`${data.title} — ${profile.name}`} description={data.summary}>
+  <div class="mx-auto max-w-[760px] px-6 sm:px-10">
+    <nav class="flex items-center justify-between py-10">
+      <a href={url('/#work')} class="group inline-flex items-center gap-2 label text-muted hover:text-ink">
+        <span class="transition-transform group-hover:-translate-x-1" aria-hidden="true">←</span>
+        {profile.name}
+      </a>
+      <ThemeToggle />
+    </nav>
+
+    <main id="content" class="pt-10 pb-20">
+      <header data-reveal>
+        <p class="label text-accent">Case study</p>
+        <h1 class="mt-5 font-serif text-[3rem] leading-[1.02] tracking-[-0.015em] sm:text-[4rem]">{data.title}</h1>
+        <p class="mt-6 text-[19px] leading-relaxed text-muted">{data.summary}</p>
+
+        <dl class="mt-12 grid grid-cols-2 gap-6 border-y border-rule py-6 sm:grid-cols-3">
+          {
+            meta.map((m) => (
+              <div>
+                <dt class="label text-faint">{m.label}</dt>
+                <dd class="mt-2 text-[15px]">{m.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <Tags items={data.stack} class="mt-6" />
+      </header>
+
+      {
+        data.outcomes.length > 0 && (
+          <ul class="mt-14 grid gap-px overflow-hidden rounded-sm border border-rule bg-rule sm:grid-cols-3" data-reveal>
+            {data.outcomes.map((o) => (
+              <li class="bg-surface p-5 text-[14px] leading-snug text-muted">{o}</li>
+            ))}
+          </ul>
+        )
+      }
+
+      <article class="prose mt-14" data-reveal>
+        <Content />
+      </article>
+    </main>
+    <Footer />
+  </div>
+</Base>
