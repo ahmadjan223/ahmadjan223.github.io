@@ -37,7 +37,10 @@ const projects = defineCollection({
     context: z.string().optional(), // e.g. "Markaz", "Personal"
     role: z.string().optional(),
     stack: z.array(z.string()).default([]),
-    outcomes: z.array(z.string()).default([]),
+    // Headline results: plain text, or a big figure with a label.
+    outcomes: z
+      .array(z.union([z.string(), z.object({ value: z.string(), label: z.string() })]))
+      .default([]),
     links: z
       .object({ live: z.string().url().optional(), repo: z.string().url().optional() })
       .default({}),

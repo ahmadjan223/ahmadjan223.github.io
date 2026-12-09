@@ -1,0 +1,27 @@
+---
+// Numbered vertical flow — for pipelines, payout cycles, user journeys.
+interface Props {
+  title?: string;
+  items: { title: string; detail: string }[];
+}
+const { title, items } = Astro.props;
+---
+
+<figure class="not-prose my-10 rounded-sm border border-rule bg-surface p-6 sm:p-8">
+  {title && <figcaption class="label mb-6 text-accent">{title}</figcaption>}
+  <ol class="relative space-y-6 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-px before:bg-rule">
+    {
+      items.map((item, i) => (
+        <li class="relative grid grid-cols-[24px_1fr] gap-4">
+          <span class="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border border-rule bg-paper font-mono text-[10.5px] text-muted tabular-nums">
+            {i + 1}
+          </span>
+          <div>
+            <p class="text-[15px] font-medium text-ink">{item.title}</p>
+            <p class="mt-1 text-[14px] leading-relaxed text-muted">{item.detail}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</figure>

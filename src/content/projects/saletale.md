@@ -4,5 +4,5 @@ summary: Sales tracking for 300+ field users — a React Native app, an admin an
 year: '2023' # TODO: confirm year
 context: Freelance
 stack: [React Native, Node.js, MongoDB, AWS EC2]
-order: 5
+order: 6
 ---

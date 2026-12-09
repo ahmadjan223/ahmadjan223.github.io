@@ -1,0 +1,63 @@
+---
+// Desktop + phone screenshots side by side, in light device frames.
+// Image paths are relative to /public (e.g. "images/affiliate/landing-desktop.webp").
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { url } from '../../lib/url';
+
+interface Props {
+  desktop?: string;
+  mobile?: string;
+  alt: string;
+  caption?: string;
+  href?: string; // link to the live page
+}
+const props = Astro.props;
+const { alt, caption, href } = props;
+
+// Skip any screenshot not yet in /public, so a placeholder never renders broken.
+const present = (p?: string) => (p && existsSync(join(process.cwd(), 'public', p)) ? p : undefined);
+const desktop = present(props.desktop);
+const mobile = present(props.mobile);
+---
+
+{(desktop || mobile) && (
+<figure class="not-prose my-12 lg:-mx-16">
+  <div class="flex items-end gap-4 sm:gap-6">
+    {
+      desktop && (
+        <div class="min-w-0 flex-1 overflow-hidden rounded-md border border-rule bg-surface shadow-[0_24px_60px_-34px_rgb(0_0_0/0.35)]">
+          <div class="flex items-center gap-1.5 border-b border-rule px-3 py-2" aria-hidden="true">
+            <span class="h-2 w-2 rounded-full bg-rule" />
+            <span class="h-2 w-2 rounded-full bg-rule" />
+            <span class="h-2 w-2 rounded-full bg-rule" />
+          </div>
+          <img src={url(desktop)} alt={`${alt} (desktop)`} loading="lazy" decoding="async" class="block w-full" />
+        </div>
+      )
+    }
+    {
+      mobile && (
+        <div class="w-[26%] max-w-[190px] shrink-0 overflow-hidden rounded-[18px] border-[5px] border-ink/90 bg-ink shadow-[0_24px_60px_-30px_rgb(0_0_0/0.45)]">
+          <img src={url(mobile)} alt={`${alt} (mobile)`} loading="lazy" decoding="async" class="block w-full rounded-[13px]" />
+        </div>
+      )
+    }
+  </div>
+  {
+    (caption || href) && (
+      <figcaption class="mt-4 text-[13px] text-faint">
+        {caption}
+        {href && (
+          <>
+            {caption && ' '}
+            <a href={href} target="_blank" rel="noopener noreferrer" class="text-accent underline underline-offset-2">
+              Visit live ↗
+            </a>
+          </>
+        )}
+      </figcaption>
+    )
+  }
+</figure>
+)}

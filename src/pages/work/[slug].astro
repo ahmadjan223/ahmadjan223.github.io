@@ -52,14 +52,40 @@ const meta = [
           }
         </dl>
         <Tags items={data.stack} class="mt-6" />
+        {
+          data.links.live && (
+            <a
+              href={data.links.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-accent"
+            >
+              <span class="link">Visit live</span>
+              <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">↗</span>
+            </a>
+          )
+        }
       </header>
 
       {
         data.outcomes.length > 0 && (
-          <ul class="mt-14 grid gap-px overflow-hidden rounded-sm border border-rule bg-rule sm:grid-cols-3" data-reveal>
-            {data.outcomes.map((o) => (
-              <li class="bg-surface p-5 text-[14px] leading-snug text-muted">{o}</li>
-            ))}
+          <ul
+            class:list={[
+              'mt-14 grid gap-px overflow-hidden rounded-sm border border-rule bg-rule',
+              data.outcomes.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3',
+            ]}
+            data-reveal
+          >
+            {data.outcomes.map((o) =>
+              typeof o === 'string' ? (
+                <li class="bg-surface p-5 text-[14px] leading-snug text-muted">{o}</li>
+              ) : (
+                <li class="bg-surface p-5">
+                  <span class="block font-serif text-[2.2rem] leading-none tracking-tight">{o.value}</span>
+                  <span class="mt-3 block text-[13px] leading-snug text-muted">{o.label}</span>
+                </li>
+              ),
+            )}
           </ul>
         )
       }

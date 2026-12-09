@@ -1,0 +1,168 @@
+---
+title: The Markaz affiliate program
+summary: One place where influencers pick the promotions they like and get paid for them, so Markaz can market through thousands of people without chasing a single one. Payouts go weekly to any wallet or bank, down to the last ten rupees.
+year: '2026'
+context: Markaz
+role: Product, backend and payouts, end to end
+stack: [FastAPI, MySQL, Next.js, React, Kubernetes, AWS Lambda, Easypaisa & IBFT]
+outcomes:
+  - { value: '1,300+', label: 'affiliates joined in the first month' }
+  - { value: '~2,100', label: 'new affiliates a month on average since' }
+  - { value: '1,700+', label: 'payout accounts linked across wallets and 10 banks' }
+  - { value: 'Rs 10', label: 'smallest payout sent: there is no minimum' }
+links:
+  live: https://www.markaz.app/affiliate
+order: 2
+---
+
+import Stats from '../../components/mdx/Stats.astro';
+import Screens from '../../components/mdx/Screens.astro';
+import Steps from '../../components/mdx/Steps.astro';
+import Compare from '../../components/mdx/Compare.astro';
+import BarChart from '../../components/mdx/BarChart.astro';
+
+## Why affiliate marketing
+
+Affiliate marketing is one of the few channels where both sides win by design. The business pays only when a promotion actually delivers, and the affiliate earns without stock, a website or any upfront cost. That alignment is why the channel keeps growing.
+
+<Stats
+  columns={2}
+  items={[
+    { value: '$12B+', label: 'spent on affiliate marketing in the US in 2025' },
+    { value: '$250B+', label: 'of US e-commerce spending it is forecast to drive by 2027' },
+  ]}
+  sources={[
+    { label: 'eMarketer: US affiliate spend 2025', href: 'https://www.emarketer.com/chart/c/353804/us-affiliate-marketing-spending-will-exceed-12-billion-2025-353804' },
+    { label: 'eMarketer: spending driven by 2027', href: 'https://www.emarketer.com/chart/c/353803/affiliate-marketing-will-drive-more-than-quarter-trillion-dollars-spending-2027-353803' },
+  ]}
+/>
+
+For Markaz the fit was natural. On a cash-on-delivery marketplace, trust travels by word of mouth, and people already share products with friends and family on WhatsApp. The program pays them for it.
+
+## Removing the friction from marketing
+
+Influencer marketing usually means a team finding creators one by one, negotiating, briefing, chasing posts and paying each person by hand. It doesn't scale past a handful of names. The program turns that into a marketplace: Markaz posts a campaign once, and creators pick the ones they like.
+
+<Compare
+  before={{
+    title: 'Before: one influencer at a time',
+    items: [
+      'Find and reach out to each influencer',
+      'Negotiate a rate, one by one',
+      'Brief them and chase the post',
+      'Check results by hand',
+      'Pay each person manually',
+    ],
+  }}
+  after={{
+    title: 'With the program: one place for all of them',
+    items: [
+      'Post a campaign once',
+      'Creators pick the tasks they like',
+      'They post and submit a link',
+      'Approve it in the admin portal',
+      'Payout goes out automatically that week',
+    ],
+  }}
+/>
+
+## What I built
+
+Two ways to earn on one platform:
+
+- **Link promoters** sign up and start straight away: copy any product link, share it anywhere, and earn commission on every delivered order.
+- **Content creators** apply and, once approved, get more: paid campaigns, their own discount code with commission on every order it brings, and points that convert into product vouchers.
+
+<Screens
+  desktop="images/affiliate/creator-dashboard.webp"
+  alt="Content creator dashboard"
+  caption="Content creator dashboard: rank, earnings, points, a personal discount code, link earnings over time and a calculator for what more orders would pay."
+/>
+
+<Screens
+  desktop="images/affiliate/landing-desktop.webp"
+  mobile="images/affiliate/landing-mobile.webp"
+  alt="Markaz affiliate program landing page"
+  caption="The public landing page."
+  href="https://www.markaz.app/affiliate"
+/>
+
+<Screens
+  desktop="images/affiliate/promoter-dashboard.webp"
+  alt="Link promoter dashboard"
+  caption="Link promoter dashboard: start sharing in one step, with a path to apply as a content creator."
+/>
+
+### Built to keep people coming back
+
+- **Live campaigns.** Tasks go to every creator or only to selected ones, and each approved post pays cash.
+- **Ranks and competition.** Creators climb from Newcomer to Rising Creator and beyond as approved posts add up, turning campaigns into a friendly race.
+- **Giveaways.** Top performers win products, shipped straight to their door.
+- **Earnings in plain sight.** A chart of earnings over time, and a calculator that shows what more orders would pay.
+
+## Results
+
+Growth started in the first month, peaked in August, and has not dropped below 1,600 new affiliates a month since.
+
+<BarChart
+  title="New affiliates per month, 2026"
+  unit="New affiliates"
+  data={[
+    { label: 'Jun', value: 1345 },
+    { label: 'Jul', value: 1854 },
+    { label: 'Aug', value: 2476 },
+    { label: 'Sep', value: 2393 },
+    { label: 'Oct', value: 2102 },
+    { label: 'Nov', value: 1660 },
+  ]}
+  note="June counts from launch on 8 June. Hover a bar for its value."
+/>
+
+<Stats
+  items={[
+    { value: '12,000+', label: 'affiliates in the first six months' },
+    { value: '470', label: 'content submissions from 89 creators across 33 campaigns' },
+    { value: 'Rs 75k+', label: 'paid out to affiliates' },
+    { value: 'Rs 1,400', label: 'average earnings per affiliate who has earned' },
+    { value: '1,700+', label: 'payout accounts linked' },
+    { value: '8', label: 'giveaway winners' },
+  ]}
+/>
+
+## Payouts anyone can use
+
+For someone earning a few hundred rupees a week, a withdrawal threshold means never getting paid. So there is none.
+
+- **Any account.** Easypaisa, JazzCash or any of 29 banks.
+- **Verified before it is saved.** The account holder's name is looked up with the bank or wallet first, and adding or switching a payout account needs a code sent to the affiliate's email.
+- **Paid weekly, automatically.** Every week the payout job sends each affiliate's pending earnings, whatever the amount. Earnings as small as Rs 10 have gone out.
+
+## Engineering
+
+**Stack.** A FastAPI (Python) service over MySQL, a Next.js affiliate portal and a React admin portal. It runs on DigitalOcean Kubernetes, deployed by GitHub Actions and Helm, with AWS Lambda and Step Functions as a fallback payer. Transfers go through Easypaisa and IBFT.
+
+### Payouts that heal themselves
+
+Money is the one place where "mostly right" is not good enough. The weekly payout cycle is built so that any failure leaves money safely pending, never lost and never doubled.
+
+<Steps
+  title="Weekly payout cycle"
+  items={[
+    { title: 'Select', detail: 'Gather every affiliate with pending earnings above zero and a verified primary payout account.' },
+    { title: 'Log in first', detail: 'Authenticate with the payment provider before touching a single row. A provider outage leaves everything pending.' },
+    { title: 'Claim atomically', detail: "Move one affiliate's rows from pending to in progress in a single transaction that rolls back unless every row moves, so two payers can never claim the same money." },
+    { title: 'Transfer once', detail: 'Pay by Easypaisa or IBFT, guarded by idempotency hashes per settlement in a table both payers share.' },
+    { title: 'Settle or return', detail: 'A success marks the rows paid. A failure returns them to pending, and the next cycle retries them automatically.' },
+    { title: 'Report', detail: "Every decision, and the cycle's paid and failed counts, is written as a structured log line." },
+  ]}
+/>
+
+**Two payers, one switch.** The cycle runs as a Kubernetes CronJob on DigitalOcean, with the original AWS Step Functions pipeline kept as a fallback. A single settings flag decides which side pays, and it is re-read before each affiliate, so switching is instant and safe even mid-run. The side that isn't paying runs in read-only shadow mode and logs what it would have done, so the two paths can be compared before any cut-over.
+
+### Visibility to find bottlenecks
+
+Every payout decision and every cycle is logged as structured JSON, including the provider's response codes. When one cycle produced a cluster of failed transfers, the old logs could only say "failed". Adding the provider's codes turned that into a specific, fixable reason. On the business side, the admin dashboard tracks applications, submissions, settlements and payouts, so we can see where affiliates drop off and which campaigns convert.
+
+### Designed to grow
+
+Access is gated on features, never on affiliate types. One mapping in code says which type can use which feature. Adding link promoters alongside creators changed that mapping, not the routes, and a third type will be the same one-line change.
