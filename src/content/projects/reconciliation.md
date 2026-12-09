@@ -4,5 +4,5 @@ summary: One clean financial interface over every logistics partner — cash in,
 year: '2025'
 context: Markaz
 stack: [Python, Celery, MySQL]
-order: 2
+order: 3
 ---
